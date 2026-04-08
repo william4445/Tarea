@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 1 – Herramientas Microsoft</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azure: #0078D4;
+    --azure-dark: #004E8C;
+    --azure-light: #C7E0F4;
+    --green: #107C10;
+    --orange: #D83B01;
+    --purple: #8764B8;
+    --bg: #F3F6FB;
+    --dark: #0E1B2E;
+    --text: #1B2A3B;
+    --card: #FFFFFF;
+    --shadow: 0 8px 32px rgba(0,120,212,0.12);
+    --radius: 18px;
+    --font: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  #app {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    background: var(--dark);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 52px;
+    flex-shrink: 0;
+    gap: 16px;
+  }
+  #topbar .logo {
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: var(--azure-light);
+    white-space: nowrap;
+  }
+  #progress-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--azure), #50C8F4);
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  #slide-counter {
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    color: rgba(255,255,255,0.6);
+    white-space: nowrap;
+  }
+
+  /* ── SLIDES CONTAINER ── */
+  #slides-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 40px 56px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ── BOTTOM NAV ── */
+  #bottomnav {
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 58px;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .nav-btn:hover { background: var(--azure); transform: scale(1.04); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  #dot-nav {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .dot.active { background: var(--azure); transform: scale(1.5); }
+  .dot:hover { background: rgba(255,255,255,0.6); }
+
+  /* ── SLIDE COMMON TYPOGRAPHY ── */
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--azure);
+    color: #fff;
+    margin-bottom: 14px;
+  }
+  .tag.green { background: var(--green); }
+  .tag.orange { background: var(--orange); }
+  .tag.purple { background: var(--purple); }
+
+  h1.slide-title {
+    font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  h2.slide-title {
+    font-size: clamp(1.3rem, 2.4vw, 2rem);
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .lead {
+    font-size: 0.95rem;
+    color: #4A6070;
+    line-height: 1.65;
+    max-width: 700px;
+    margin-bottom: 22px;
+  }
+
+  /* ── SLIDE 1 – HERO ── */
+  #slide-1 {
+    background: linear-gradient(135deg, #0E1B2E 0%, #0E3358 60%, #093B7A 100%);
+    color: #fff;
+    justify-content: center;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+  #slide-1::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,120,212,0.25), transparent 70%);
+    top: -120px; right: -80px;
+    pointer-events: none;
+  }
+  #slide-1 .hero-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--azure-light);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  #slide-1 h1 {
+    font-size: clamp(2rem, 4.5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 12px;
+    max-width: 640px;
+  }
+  #slide-1 h1 span { color: #50C8F4; }
+  #slide-1 .hero-desc {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 32px;
+    max-width: 480px;
+    line-height: 1.6;
+  }
+  .app-pills {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .app-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 40px;
+    padding: 8px 18px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    backdrop-filter: blur(8px);
+    animation: float 3s ease-in-out infinite;
+  }
+  .app-pill:nth-child(2) { animation-delay: 0.5s; }
+  .app-pill:nth-child(3) { animation-delay: 1s; }
+  .app-pill .icon-w { color: #50C8F4; font-size: 1.1rem; }
+  .app-pill .icon-e { color: #7EC8A4; font-size: 1.1rem; }
+  .app-pill .icon-p { color: #F4A460; font-size: 1.1rem; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  #slide-1 .badge {
+    position: absolute;
+    bottom: 28px; right: 40px;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.35);
+    font-family: var(--mono);
+  }
+
+  /* ── SLIDE 2 – OBJETIVOS ── */
+  .obj-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .obj-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    border-left: 4px solid var(--azure);
+    transition: transform 0.22s, box-shadow 0.22s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .obj-card:nth-child(1) { animation-delay: 0.05s; border-color: var(--azure); }
+  .obj-card:nth-child(2) { animation-delay: 0.15s; border-color: var(--green); }
+  .obj-card:nth-child(3) { animation-delay: 0.25s; border-color: var(--orange); }
+  .obj-card:nth-child(4) { animation-delay: 0.35s; border-color: var(--purple); }
+  .obj-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,120,212,0.18); }
+  .obj-num {
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-family: var(--mono);
+    color: var(--azure);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .obj-card:nth-child(2) .obj-num { color: var(--green); }
+  .obj-card:nth-child(3) .obj-num { color: var(--orange); }
+  .obj-card:nth-child(4) .obj-num { color: var(--purple); }
+  .obj-text { font-size: 0.88rem; line-height: 1.55; color: var(--text); }
+
+  /* ── SLIDE 3 – TIC ── */
+  .tic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .tic-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.4s ease both;
+  }
+  .tic-card:nth-child(1) { animation-delay: 0.05s; }
+  .tic-card:nth-child(2) { animation-delay: 0.15s; }
+  .tic-card:nth-child(3) { animation-delay: 0.25s; }
+  .tic-card:nth-child(4) { animation-delay: 0.35s; }
+  .tic-icon { font-size: 1.7rem; margin-bottom: 8px; }
+  .tic-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 5px; color: var(--azure-dark); }
+  .tic-desc { font-size: 0.82rem; color: #5A7080; line-height: 1.5; }
+  .examples-bar {
+    margin-top: 16px;
+    background: linear-gradient(90deg, var(--azure-dark), var(--azure));
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: #fff;
+    font-size: 0.8rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .examples-bar strong { font-weight: 700; }
+  .ex-pill {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+  }
+
+  /* ── SLIDE 4 – TIC EDUCATIVAS ── */
+  .edu-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .edu-list li {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    font-size: 0.88rem;
+    animation: slideRight 0.4s ease both;
+  }
+  .edu-list li:nth-child(1) { animation-delay: 0.05s; }
+  .edu-list li:nth-child(2) { animation-delay: 0.12s; }
+  .edu-list li:nth-child(3) { animation-delay: 0.19s; }
+  .edu-list li:nth-child(4) { animation-delay: 0.26s; }
+  .edu-list li:nth-child(5) { animation-delay: 0.33s; }
+  .edu-list .bullet { font-size: 1.2rem; flex-shrink: 0; }
+  .quote-box {
+    margin-top: 18px;
+    background: linear-gradient(135deg, #EBF4FF, #D8EEFF);
+    border-left: 5px solid var(--azure);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-style: italic;
+    font-size: 0.88rem;
+    color: var(--azure-dark);
+    line-height: 1.6;
+    animation: fadeUp 0.4s 0.4s ease both;
+  }
+
+  /* ── SLIDE 5 – MICROSOFT 365 ── */
+  .m365-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .m365-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    transition: transform 0.22s;
+    animation: fadeUp 0.45s ease both;
+    cursor: default;
+  }
+  .m365-card:hover { transform: translateY(-6px) scale(1.02); }
+  .m365-card:nth-child(1) { animation-delay: 0.04s; }
+  .m365-card:nth-child(2) { animation-delay: 0.12s; }
+  .m365-card:nth-child(3) { animation-delay: 0.2s; }
+  .m365-card:nth-child(4) { animation-delay: 0.28s; }
+  .m365-card:nth-child(5) { animation-delay: 0.36s; }
+  .m365-card:nth-child(6) { animation-delay: 0.44s; }
+  .m365-letter {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 auto 10px;
+  }
+  .bg-word { background: #2B579A; }
+  .bg-excel { background: #217346; }
+  .bg-ppt { background: #B7472A; }
+  .bg-teams { background: #6264A7; }
+  .bg-onedrive { background: #0078D4; }
+  .bg-onenote { background: #7719AA; }
+  .m365-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
+  .m365-sub { font-size: 0.72rem; color: #7A8FA0; }
+  .free-badge {
+    margin-top: 16px;
+    background: linear-gradient(90deg, #107C10, #00A550);
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    animation: pulse 2.5s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16,124,16,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(16,124,16,0); }
+  }
+
+  /* ── SLIDES 6-8 – APPS ── */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    margin-top: 8px;
+  }
+  .func-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .func-list li {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    font-size: 0.87rem;
+    animation: slideRight 0.4s ease both;
+  }
+  .func-list li:nth-child(1) { animation-delay: 0.05s; }
+  .func-list li:nth-child(2) { animation-delay: 0.12s; }
+  .func-list li:nth-child(3) { animation-delay: 0.19s; }
+  .func-list li:nth-child(4) { animation-delay: 0.26s; }
+  .func-list li:nth-child(5) { animation-delay: 0.33s; }
+  .func-list .func-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+  .side-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.4s 0.3s ease both;
+  }
+  .side-card h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--azure); margin-bottom: 12px; }
+  .formula-row {
+    background: #F0F7FF;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .formula-code { font-family: var(--mono); font-size: 0.75rem; color: #005A9E; font-weight: 700; flex-shrink: 0; }
+  .formula-desc { font-size: 0.75rem; color: #4A6070; }
+  .tip-box {
+    background: linear-gradient(135deg, #FFF8F0, #FFE8D0);
+    border-left: 4px solid var(--orange);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: #7A3500;
+    line-height: 1.55;
+  }
+  .do-dont {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .do-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
+  .do-row .icon { font-size: 1rem; }
+
+  /* ── SLIDE 9 – QUIZ ── */
+  #quiz-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  #quiz-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  #quiz-progress-track {
+    flex: 1;
+    height: 6px;
+    background: #E0EAF4;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #quiz-progress-fill {
+    height: 100%;
+    background: var(--azure);
+    border-radius: 3px;
+    transition: width 0.4s;
+  }
+  #quiz-q-counter { font-size: 0.75rem; font-family: var(--mono); color: #7A8FA0; }
+  #quiz-question-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  #quiz-question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--dark);
+    margin-bottom: 22px;
+  }
+  #quiz-hint {
+    font-size: 0.78rem;
+    color: #7A8FA0;
+    font-style: italic;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .quiz-option {
+    background: #F3F6FB;
+    border: 2px solid #D0DFF0;
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: 0.87rem;
+    font-family: var(--font);
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--azure); background: #EAF3FF; transform: scale(1.01); }
+  .quiz-option.correct { border-color: var(--green); background: #EDF9ED; color: #0B5C0B; font-weight: 600; }
+  .quiz-option.wrong { border-color: #C50F1F; background: #FEF0F0; color: #C50F1F; }
+  .quiz-option:disabled { cursor: default; }
+  #quiz-feedback {
+    min-height: 40px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 10px;
+    transition: all 0.3s;
+  }
+  #quiz-feedback.correct { background: #EDF9ED; color: #0B5C0B; }
+  #quiz-feedback.wrong { background: #FEF0F0; color: #C50F1F; }
+  #quiz-next-btn {
+    align-self: flex-end;
+    margin-top: 12px;
+    background: var(--azure);
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    padding: 11px 28px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    display: none;
+  }
+  #quiz-next-btn:hover { background: var(--azure-dark); transform: scale(1.03); }
+  #quiz-result {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 40px;
+    text-align: center;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .result-score {
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--azure);
+    font-family: var(--mono);
+    line-height: 1;
+  }
+  .result-label { font-size: 1.1rem; font-weight: 600; color: var(--dark); }
+  .result-msg { font-size: 0.88rem; color: #5A7080; max-width: 380px; line-height: 1.6; }
+  #quiz-retry-btn {
+    background: var(--azure);
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    padding: 12px 30px;
+    font-family: var(--font);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  #quiz-retry-btn:hover { background: var(--azure-dark); }
+
+  /* ── SLIDE 10 – FIN ── */
+  #slide-10 {
+    background: linear-gradient(135deg, #0E1B2E 0%, #003566 100%);
+    color: #fff;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  #slide-10::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(80,200,244,0.15), transparent 70%);
+    bottom: -100px; right: -60px;
+    pointer-events: none;
+  }
+  #slide-10 .congrats {
+    font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+  #slide-10 .congrats span { color: #50C8F4; }
+  #slide-10 .sub-text {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.65);
+    max-width: 500px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 720px;
+  }
+  .resource-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: var(--radius);
+    padding: 20px;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s, transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+    text-decoration: none;
+    color: #fff;
+  }
+  .resource-card:hover { background: rgba(255,255,255,0.15); transform: translateY(-4px); }
+  .resource-card:nth-child(1) { animation-delay: 0.1s; }
+  .resource-card:nth-child(2) { animation-delay: 0.2s; }
+  .resource-card:nth-child(3) { animation-delay: 0.3s; }
+  .resource-card .res-icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .resource-card .res-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .resource-card .res-sub { font-size: 0.75rem; color: rgba(255,255,255,0.55); margin-bottom: 6px; }
+  .resource-card .res-url { font-size: 0.7rem; color: #50C8F4; font-family: var(--mono); }
+  .next-module {
+    margin-top: 24px;
+    background: rgba(80,200,244,0.12);
+    border: 1px solid rgba(80,200,244,0.3);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 520px;
+    animation: fadeUp 0.5s 0.4s ease both;
+  }
+  .next-module strong { color: #50C8F4; }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideRight {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── SCROLLBAR ── */
+  .slide::-webkit-scrollbar { width: 4px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb { background: rgba(0,120,212,0.3); border-radius: 2px; }
+
+  /* ── DIVIDER ── */
+  .divider { width: 48px; height: 4px; background: var(--azure); border-radius: 2px; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="logo">📘 MÓDULO 1 · HERRAMIENTAS MICROSOFT</div>
+    <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+    <div id="slide-counter">1 / 10</div>
+  </div>
+
+  <!-- SLIDES -->
+  <div id="slides-wrap">
+
+    <!-- SLIDE 1: HERO -->
+    <div class="slide active" id="slide-1">
+      <div class="hero-sub">TIC · Universitario · 2026</div>
+      <h1>Introducción a las<br><span>Herramientas Microsoft</span></h1>
+      <p class="hero-desc">Tecnologías de la Información y la Comunicación en el Entorno Educativo Universitario</p>
+      <div class="app-pills">
+        <div class="app-pill"><span class="icon-w">W</span> Word</div>
+        <div class="app-pill"><span class="icon-e">E</span> Excel</div>
+        <div class="app-pill"><span class="icon-p">P</span> PowerPoint</div>
+      </div>
+      <div class="badge">Recurso Interactivo · Módulo 1 de X</div>
+    </div>
+
+    <!-- SLIDE 2: OBJETIVOS -->
+    <div class="slide" id="slide-2">
+      <div class="tag">Módulo 1</div>
+      <h2 class="slide-title">Objetivos de Aprendizaje</h2>
+      <p class="lead">Al finalizar este módulo, el estudiante será capaz de:</p>
+      <div class="obj-grid">
+        <div class="obj-card">
+          <div class="obj-num">01</div>
+          <div class="obj-text">Definir el concepto de TIC y su importancia en la sociedad actual.</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-num">02</div>
+          <div class="obj-text">Identificar el rol de las TIC en los procesos educativos universitarios.</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-num">03</div>
+          <div class="obj-text">Reconocer el entorno y las herramientas del paquete Microsoft 365.</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-num">04</div>
+          <div class="obj-text">Aplicar funciones básicas de Word, Excel y PowerPoint en contextos académicos.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: QUÉ SON LAS TIC -->
+    <div class="slide" id="slide-3">
+      <div class="tag">Conceptos TIC</div>
+      <h2 class="slide-title">¿Qué son las TIC?</h2>
+      <p class="lead"><strong>TIC</strong> — Tecnologías de la Información y la Comunicación: conjunto de recursos, herramientas y sistemas tecnológicos que permiten gestionar, procesar, almacenar y transmitir información de forma digital.</p>
+      <div class="tic-grid">
+        <div class="tic-card">
+          <div class="tic-icon">💾</div>
+          <div class="tic-title">Digitalización</div>
+          <div class="tic-desc">La información se convierte en datos digitales procesables.</div>
+        </div>
+        <div class="tic-card">
+          <div class="tic-icon">🔄</div>
+          <div class="tic-title">Interactividad</div>
+          <div class="tic-desc">Permiten la comunicación bidireccional entre usuarios.</div>
+        </div>
+        <div class="tic-card">
+          <div class="tic-icon">🌐</div>
+          <div class="tic-title">Conectividad</div>
+          <div class="tic-desc">Facilitan el acceso a redes e internet globalmente.</div>
+        </div>
+        <div class="tic-card">
+          <div class="tic-icon">⚡</div>
+          <div class="tic-title">Instantaneidad</div>
+          <div class="tic-desc">La información viaja y se accede en tiempo real.</div>
+        </div>
+      </div>
+      <div class="examples-bar">
+        <strong>Ejemplos:</strong>
+        <span class="ex-pill">Computadoras</span>
+        <span class="ex-pill">Teléfonos inteligentes</span>
+        <span class="ex-pill">Internet</span>
+        <span class="ex-pill">Software</span>
+        <span class="ex-pill">Plataformas digitales</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: TIC EN EDUCACIÓN -->
+    <div class="slide" id="slide-4">
+      <div class="tag green">TIC Educativas</div>
+      <h2 class="slide-title">Las TIC en la Educación</h2>
+      <p class="lead">Las TIC educativas son tecnologías aplicadas intencionalmente a la enseñanza y el aprendizaje, con el fin de mejorar la comprensión, motivación y participación del estudiante.</p>
+      <ul class="edu-list">
+        <li><span class="bullet">📚</span> Acceder a contenidos digitales y plataformas LMS (Moodle, Canvas).</li>
+        <li><span class="bullet">📝</span> Producir trabajos académicos y presentaciones profesionales.</li>
+        <li><span class="bullet">🔍</span> Investigar en bases de datos y repositorios en línea.</li>
+        <li><span class="bullet">🤝</span> Colaborar en tiempo real con compañeros y docentes.</li>
+        <li><span class="bullet">💡</span> Desarrollar competencias digitales profesionales.</li>
+      </ul>
+      <div class="quote-box">
+        "No basta con tener acceso a la tecnología; lo importante es saber usarla con un propósito pedagógico."
+      </div>
+    </div>
+
+    <!-- SLIDE 5: MICROSOFT 365 -->
+    <div class="slide" id="slide-5">
+      <div class="tag">Entorno Microsoft 365</div>
+      <h2 class="slide-title">¿Qué es Microsoft 365?</h2>
+      <p class="lead">Conjunto de aplicaciones y servicios en la nube diseñado para facilitar la productividad personal, académica y profesional desde cualquier dispositivo.</p>
+      <div class="m365-grid">
+        <div class="m365-card">
+          <div class="m365-letter bg-word">W</div>
+          <div class="m365-name">Word</div>
+          <div class="m365-sub">Procesador de texto</div>
+        </div>
+        <div class="m365-card">
+          <div class="m365-letter bg-excel">E</div>
+          <div class="m365-name">Excel</div>
+          <div class="m365-sub">Hojas de cálculo</div>
+        </div>
+        <div class="m365-card">
+          <div class="m365-letter bg-ppt">P</div>
+          <div class="m365-name">PowerPoint</div>
+          <div class="m365-sub">Presentaciones</div>
+        </div>
+        <div class="m365-card">
+          <div class="m365-letter bg-teams">T</div>
+          <div class="m365-name">Teams</div>
+          <div class="m365-sub">Comunicación y reuniones</div>
+        </div>
+        <div class="m365-card">
+          <div class="m365-letter bg-onedrive">O</div>
+          <div class="m365-name">OneDrive</div>
+          <div class="m365-sub">Almacenamiento en la nube</div>
+        </div>
+        <div class="m365-card">
+          <div class="m365-letter bg-onenote">N</div>
+          <div class="m365-name">OneNote</div>
+          <div class="m365-sub">Bloc de notas digital</div>
+        </div>
+      </div>
+      <div class="free-badge">⭐ Con tu cuenta universitaria puedes acceder a todas estas herramientas de forma GRATUITA</div>
+    </div>
+
+    <!-- SLIDE 6: WORD -->
+    <div class="slide" id="slide-6">
+      <div class="tag">Uso de Word</div>
+      <h2 class="slide-title">Microsoft Word</h2>
+      <p class="lead">Procesador de Textos Académicos — Funciones esenciales:</p>
+      <div class="app-layout">
+        <ul class="func-list">
+          <li><span class="func-icon">🏷️</span> <strong>Estilos de título:</strong> organizar y estructurar el documento.</li>
+          <li><span class="func-icon">📋</span> <strong>Tabla de contenidos:</strong> generación automática por secciones.</li>
+          <li><span class="func-icon">📖</span> <strong>Referencias APA/MLA:</strong> citas y bibliografía con un clic.</li>
+          <li><span class="func-icon">✅</span> <strong>Ortografía y gramática:</strong> corrección automática en español.</li>
+          <li><span class="func-icon">☁️</span> <strong>Coedición en línea:</strong> colabora en tiempo real vía OneDrive.</li>
+        </ul>
+        <div class="side-card">
+          <h4>💡 Consejo Académico</h4>
+          <div class="tip-box">"Usa las plantillas de Word para trabajos de grado, informes y ensayos. Ahorras tiempo y aseguras un formato profesional."</div>
+          <br>
+          <div style="font-size:0.78rem;color:#4A6070;margin-top:4px;">Plantillas: <span style="font-family:var(--mono);color:var(--azure);">File → New → Buscar plantilla</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: EXCEL -->
+    <div class="slide" id="slide-7">
+      <div class="tag green">Uso de Excel</div>
+      <h2 class="slide-title">Microsoft Excel</h2>
+      <p class="lead">Organización y Análisis de Datos — Funciones esenciales:</p>
+      <div class="app-layout">
+        <ul class="func-list">
+          <li><span class="func-icon">📊</span> <strong>Tablas de datos:</strong> organizar y ordenar información por columnas.</li>
+          <li><span class="func-icon">🔢</span> <strong>Fórmulas básicas:</strong> SUMA, PROMEDIO, MAX, MIN, CONTAR.</li>
+          <li><span class="func-icon">📈</span> <strong>Gráficos estadísticos:</strong> barras, líneas, circular para análisis.</li>
+          <li><span class="func-icon">🔍</span> <strong>Filtros:</strong> encontrar y analizar subconjuntos de datos.</li>
+          <li><span class="func-icon">🎓</span> <strong>Cálculo académico:</strong> notas, promedios y porcentajes.</li>
+        </ul>
+        <div class="side-card">
+          <h4>📐 Fórmulas Clave</h4>
+          <div class="formula-row"><span class="formula-code">=SUMA(A1:A10)</span><span class="formula-desc">Suma un rango</span></div>
+          <div class="formula-row"><span class="formula-code">=PROMEDIO(B1:B20)</span><span class="formula-desc">Calcula media</span></div>
+          <div class="formula-row"><span class="formula-code">=MAX(C1:C15)</span><span class="formula-desc">Valor máximo</span></div>
+          <div class="formula-row"><span class="formula-code">=MIN(C1:C15)</span><span class="formula-desc">Valor mínimo</span></div>
+          <div class="formula-row"><span class="formula-code">=CONTAR(D1:D30)</span><span class="formula-desc">Cuenta celdas</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: POWERPOINT -->
+    <div class="slide" id="slide-8">
+      <div class="tag orange">Uso de PowerPoint</div>
+      <h2 class="slide-title">Microsoft PowerPoint</h2>
+      <p class="lead">Presentaciones con Impacto — Funciones esenciales:</p>
+      <div class="app-layout">
+        <ul class="func-list">
+          <li><span class="func-icon">🎨</span> <strong>Plantillas profesionales:</strong> temas listos para empezar rápido.</li>
+          <li><span class="func-icon">🏗️</span> <strong>Jerarquía visual:</strong> título, subtítulo y contenido diferenciados.</li>
+          <li><span class="func-icon">🖼️</span> <strong>Multimedia:</strong> imágenes, íconos, gráficos y videos integrados.</li>
+          <li><span class="func-icon">✨</span> <strong>Animaciones:</strong> transiciones y efectos moderados y efectivos.</li>
+          <li><span class="func-icon">📝</span> <strong>Notas del orador:</strong> guión visible solo para el presentador.</li>
+        </ul>
+        <div class="side-card">
+          <h4>⚖️ Regla de Oro</h4>
+          <div class="tip-box">"Menos es más. Una diapositiva debe comunicar una sola idea clave, con texto mínimo y apoyo visual."</div>
+          <br>
+          <div class="do-dont">
+            <div class="do-row"><span class="icon">✅</span> Máximo 5 líneas por diapositiva</div>
+            <div class="do-row"><span class="icon">✅</span> Imágenes de alta calidad</div>
+            <div class="do-row"><span class="icon">❌</span> Párrafos completos de texto</div>
+            <div class="do-row"><span class="icon">❌</span> Animaciones excesivas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: QUIZ -->
+    <div class="slide" id="slide-9">
+      <div class="tag purple">Quiz de Comprensión</div>
+      <h2 class="slide-title">Actividad de Evaluación</h2>
+      <div id="quiz-container">
+        <div id="quiz-inner">
+          <div id="quiz-progress-wrap">
+            <div id="quiz-progress-track"><div id="quiz-progress-fill" style="width:0%"></div></div>
+            <div id="quiz-q-counter">1 / 4</div>
+          </div>
+          <div id="quiz-question-box">
+            <div id="quiz-question-text"></div>
+            <div id="quiz-hint"></div>
+            <div id="quiz-options"></div>
+          </div>
+          <div id="quiz-feedback"></div>
+          <button id="quiz-next-btn">Siguiente →</button>
+        </div>
+        <div id="quiz-result">
+          <div class="result-score" id="result-score">0/4</div>
+          <div class="result-label" id="result-label">¡Evaluación completada!</div>
+          <div class="result-msg" id="result-msg"></div>
+          <button id="quiz-retry-btn">🔄 Reintentar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: FIN -->
+    <div class="slide" id="slide-10">
+      <div class="congrats">🎉 ¡Módulo <span>completado!</span></div>
+      <p class="sub-text">Has dado el primer paso para dominar las herramientas digitales esenciales de Microsoft 365. Estas competencias serán la base de tu desempeño académico y profesional.</p>
+      <div class="resource-grid">
+        <a class="resource-card" href="https://learn.microsoft.com" target="_blank">
+          <div class="res-icon">🎓</div>
+          <div class="res-title">Microsoft Learn</div>
+          <div class="res-sub">Tutoriales oficiales y gratuitos en español.</div>
+          <div class="res-url">learn.microsoft.com</div>
+        </a>
+        <a class="resource-card" href="https://support.microsoft.com" target="_blank">
+          <div class="res-icon">📖</div>
+          <div class="res-title">Soporte Microsoft 365</div>
+          <div class="res-sub">Guías paso a paso para cada aplicación.</div>
+          <div class="res-url">support.microsoft.com</div>
+        </a>
+        <a class="resource-card" href="https://youtube.com/@Microsoft" target="_blank">
+          <div class="res-icon">▶️</div>
+          <div class="res-title">YouTube Microsoft</div>
+          <div class="res-sub">Videos tutoriales del canal oficial.</div>
+          <div class="res-url">youtube.com/@Microsoft</div>
+        </a>
+      </div>
+      <div class="next-module">
+        <span>→</span>
+        <span>Próximo módulo: <strong>Uso avanzado de herramientas de colaboración en Microsoft 365</strong></span>
+      </div>
+    </div>
+
+  </div><!-- /slides-wrap -->
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>← Anterior</button>
+    <div id="dot-nav"></div>
+    <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+// ── QUIZ DATA ──
+const quizData = [
+  {
+    question: "¿Cuál es la diferencia principal entre las TIC generales y las TIC educativas?",
+    hint: "💡 Piensa en el propósito y el contexto de uso.",
+    options: [
+      "Las TIC educativas son más costosas que las generales",
+      "Las TIC educativas se aplican intencionalmente a la enseñanza y el aprendizaje",
+      "Las TIC generales solo funcionan en internet",
+      "No existe ninguna diferencia entre ambas"
+    ],
+    correct: 1,
+    feedback: "¡Correcto! Las TIC educativas se distinguen por su aplicación intencional en contextos pedagógicos, con el objetivo de mejorar el aprendizaje."
+  },
+  {
+    question: "¿Qué herramienta de Microsoft 365 usarías para elaborar un informe de investigación con tabla de contenidos y referencias APA?",
+    hint: "💡 Considera el tipo de documento que produces.",
+    options: [
+      "Microsoft Excel",
+      "Microsoft Teams",
+      "Microsoft Word",
+      "Microsoft OneDrive"
+    ],
+    correct: 2,
+    feedback: "¡Correcto! Microsoft Word es el procesador de textos ideal para documentos académicos, con funciones de estilos, tabla de contenidos y referencias."
+  },
+  {
+    question: "¿Qué fórmula de Excel usarías para calcular el promedio de tus notas en el rango B1:B10?",
+    hint: "💡 Recuerda las fórmulas básicas revisadas en el módulo.",
+    options: [
+      "=SUMA(B1:B10)",
+      "=CONTAR(B1:B10)",
+      "=MAX(B1:B10)",
+      "=PROMEDIO(B1:B10)"
+    ],
+    correct: 3,
+    feedback: "¡Correcto! La función =PROMEDIO() calcula la media aritmética de un rango de celdas."
+  },
+  {
+    question: "¿Cuál es la regla de oro al diseñar una presentación en PowerPoint?",
+    hint: "💡 Piensa en la cantidad de información por diapositiva.",
+    options: [
+      "Incluir la mayor cantidad de texto posible para dar más información",
+      "Usar muchas animaciones para captar la atención",
+      "Menos es más: una idea clave por diapositiva con texto mínimo",
+      "Copiar párrafos completos del informe escrito"
+    ],
+    correct: 2,
+    feedback: "¡Correcto! La regla de oro es 'menos es más': cada diapositiva debe comunicar una sola idea con apoyo visual claro."
+  }
+];
+
+// ── NAVIGATION ──
+const totalSlides = 10;
+let currentSlide = 1;
+
+function buildDots() {
+  const nav = document.getElementById('dot-nav');
+  for (let i = 1; i <= totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.addEventListener('click', () => goToSlide(i));
+    nav.appendChild(d);
+  }
+}
+
+function goToSlide(n) {
+  if (n === currentSlide) return;
+  const old = document.getElementById('slide-' + currentSlide);
+  const next = document.getElementById('slide-' + n);
+  old.classList.add('exit');
+  old.classList.remove('active');
+  setTimeout(() => old.classList.remove('exit'), 450);
+  next.classList.add('active');
+
+  // Update dots
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === n));
+  currentSlide = n;
+  updateNav();
+
+  // Init quiz if going to slide 9
+  if (n === 9) initQuiz();
+}
+
+function changeSlide(dir) {
+  const newSlide = currentSlide + dir;
+  if (newSlide < 1 || newSlide > totalSlides) return;
+  goToSlide(newSlide);
+}
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = currentSlide === 1;
+  document.getElementById('btn-next').disabled = currentSlide === totalSlides;
+  document.getElementById('slide-counter').textContent = currentSlide + ' / ' + totalSlides;
+  const pct = ((currentSlide - 1) / (totalSlides - 1)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+});
+
+// ── QUIZ ──
+let qIndex = 0;
+let score = 0;
+let answered = false;
+
+function initQuiz() {
+  qIndex = 0; score = 0; answered = false;
+  document.getElementById('quiz-inner').style.display = 'flex';
+  document.getElementById('quiz-inner').style.flexDirection = 'column';
+  document.getElementById('quiz-result').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = quizData[qIndex];
+  document.getElementById('quiz-progress-fill').style.width = (qIndex / quizData.length * 100) + '%';
+  document.getElementById('quiz-q-counter').textContent = (qIndex + 1) + ' / ' + quizData.length;
+  document.getElementById('quiz-question-text').textContent = q.question;
+  document.getElementById('quiz-hint').innerHTML = q.hint;
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-feedback').className = '';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+
+  const optDiv = document.getElementById('quiz-options');
+  optDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => selectAnswer(i));
+    optDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[qIndex];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(b => b.disabled = true);
+  const fb = document.getElementById('quiz-feedback');
+
+  if (i === q.correct) {
+    opts[i].classList.add('correct');
+    fb.textContent = '✅ ' + q.feedback;
+    fb.className = 'correct';
+    score++;
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    fb.textContent = '❌ Incorrecto. La respuesta correcta es: "' + q.options[q.correct] + '"';
+    fb.className = 'wrong';
+  }
+  document.getElementById('quiz-next-btn').style.display = 'block';
+  document.getElementById('quiz-next-btn').textContent = qIndex < quizData.length - 1 ? 'Siguiente →' : 'Ver resultados';
+}
+
+document.getElementById('quiz-next-btn').addEventListener('click', () => {
+  qIndex++;
+  if (qIndex < quizData.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  document.getElementById('quiz-inner').style.display = 'none';
+  const res = document.getElementById('quiz-result');
+  res.style.display = 'flex';
+  document.getElementById('result-score').textContent = score + '/' + quizData.length;
+  const pct = Math.round(score / quizData.length * 100);
+  let label, msg;
+  if (pct === 100) { label = '🏆 ¡Perfecto!'; msg = 'Excelente desempeño. Dominaste todos los conceptos del módulo.'; }
+  else if (pct >= 75) { label = '👏 ¡Muy bien!'; msg = 'Buen trabajo. Repasa los temas donde tuviste dificultades.'; }
+  else if (pct >= 50) { label = '📘 Sigue practicando'; msg = 'Vas por buen camino. Te recomendamos repasar el material del módulo.'; }
+  else { label = '🔄 Necesitas repasar'; msg = 'Revisa el contenido del módulo antes de continuar. ¡Tú puedes lograrlo!'; }
+  document.getElementById('result-label').textContent = label;
+  document.getElementById('result-msg').textContent = msg;
+}
+
+document.getElementById('quiz-retry-btn').addEventListener('click', initQuiz);
+
+// ── INIT ──
+buildDots();
+updateNav();
+</script>
+</body>
+</html>
